@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashmi Toranagatti | Music Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#14162b,#2d3267);color:#fff}
+.player{width:min(430px,100%);padding:28px;border-radius:28px;background:#ffffff14;border:1px solid #ffffff22;backdrop-filter:blur(14px);box-shadow:0 25px 70px #0007}
+.badge{text-align:center;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+.cover{width:220px;height:220px;margin:18px auto;border-radius:24px;display:grid;place-items:center;font-size:80px;background:linear-gradient(135deg,#6c63ff,#ff6b9d);box-shadow:0 15px 40px #0005}
+.cover.playing{animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:1.5rem;text-align:center;margin:8px 0 4px}.artist{text-align:center;opacity:.7;margin-bottom:22px}
+.progress{width:100%}.time{display:flex;justify-content:space-between;font-size:.75rem;opacity:.7;margin-top:5px}
+.controls{display:flex;justify-content:center;align-items:center;gap:14px;margin:20px 0}
+button{border:0;color:#fff;background:#ffffff18;width:48px;height:48px;border-radius:50%;font-size:18px;cursor:pointer;transition:.2s}
+button:hover{transform:scale(1.08);background:#ffffff2d}.play{width:62px;height:62px;background:#6c63ff;font-size:23px}
+.volume{display:flex;align-items:center;gap:10px;margin-bottom:20px}.volume input{flex:1}
+.playlist{list-style:none;padding:0;margin:0}.playlist li{padding:11px 12px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.playlist li:hover,.playlist li.active{background:#ffffff16}.playlist small{opacity:.55}
+input[type=range]{accent-color:#8d86ff;cursor:pointer}
+footer{text-align:center;font-size:.75rem;opacity:.55;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="player">
+<div class="badge">🎵 CodeAlpha Task 4</div>
+<div class="cover" id="cover">🎧</div>
+<h1 id="title">Dreams</h1><div class="artist" id="artist">Rashmi Mix</div>
+<input class="progress" id="progress" type="range" min="0" max="100" value="0" aria-label="Song progress">
+<div class="time"><span id="current">0:00</span><span id="duration">0:00</span></div>
+<div class="controls">
+<button id="prev" aria-label="Previous">⏮</button><button class="play" id="play" aria-label="Play">▶</button><button id="next" aria-label="Next">⏭</button>
+</div>
+<div class="volume">🔊 <input id="volume" type="range" min="0" max="1" step=".01" value=".8"></div>
+<ul class="playlist" id="playlist"></ul>
+<footer>Created by Rashmi Toranagatti • HTML • CSS • JavaScript</footer>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<script>
+const songs=[
+{title:"Dreams",artist:"Rashmi Mix",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+{title:"Sunrise",artist:"Rashmi Mix",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+{title:"Night Drive",artist:"Rashmi Mix",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"}
+];
+const audio=document.getElementById("audio"),titleEl=document.getElementById("title"),artistEl=document.getElementById("artist");
+const playBtn=document.getElementById("play"),progress=document.getElementById("progress"),volume=document.getElementById("volume");
+const current=document.getElementById("current"),duration=document.getElementById("duration"),cover=document.getElementById("cover"),list=document.getElementById("playlist");
+let index=0;
+
+function time(sec){if(!Number.isFinite(sec))return"0:00";let m=Math.floor(sec/60),s=Math.floor(sec%60).toString().padStart(2,"0");return `${m}:${s}`}
+function renderList(){list.innerHTML=songs.map((s,i)=>`<li class="${i===index?"active":""}" data-i="${i}"><span>${i+1}. ${s.title}</span><small>${s.artist}</small></li>`).join("");document.querySelectorAll(".playlist li").forEach(li=>li.onclick=()=>load(+li.dataset.i,true))}
+function load(i,autoplay=false){index=i;songs[index]&&(audio.src=songs[index].url);titleEl.textContent=songs[index].title;artistEl.textContent=songs[index].artist;progress.value=0;current.textContent="0:00";duration.textContent="0:00";renderList();if(autoplay)audio.play().catch(()=>{})}
+function toggle(){if(audio.paused)audio.play().catch(()=>{});else audio.pause()}
+playBtn.onclick=toggle;
+document.getElementById("prev").onclick=()=>load((index-1+songs.length)%songs.length,true);
+document.getElementById("next").onclick=()=>load((index+1)%songs.length,true);
+audio.addEventListener("play",()=>{playBtn.textContent="⏸";cover.classList.add("playing")});
+audio.addEventListener("pause",()=>{playBtn.textContent="▶";cover.classList.remove("playing")});
+audio.addEventListener("loadedmetadata",()=>duration.textContent=time(audio.duration));
+audio.addEventListener("timeupdate",()=>{if(audio.duration){progress.value=(audio.currentTime/audio.duration)*100;current.textContent=time(audio.currentTime)}});
+progress.oninput=()=>{if(audio.duration)audio.currentTime=(progress.value/100)*audio.duration};
+volume.oninput=()=>audio.volume=volume.value;
+audio.addEventListener("ended",()=>load((index+1)%songs.length,true));
+document.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();toggle()}};
+load(0);
+</script>
+</body>
+</html>
